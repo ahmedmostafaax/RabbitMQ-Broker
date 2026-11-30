@@ -1,27 +1,39 @@
-# 🐇 RabbitMQ Broker
+# RabbitMQ Broker (log messaging demo)
 
-> وسيط (Broker) للرسائل باستخدام RabbitMQ و Node.js
+A small Node.js project that demonstrates the producer / exchange / queue / consumer pattern used by RabbitMQ. It runs fully in memory, so you do not need a RabbitMQ server.
 
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+## What is inside
 
-## 📦 المميزات
+- rabbit 1/app.js: a custom in-memory MessageBroker class (built on EventEmitter and Map) with assertExchange, assertQueue, bindQueue, publish and consume. It sets up a direct exchange logExchange, a queue InfoQueue bound with routing key Info, then publishes a test log message and consumes it.
+- rabbit/: an Express API (server.js) with a Producer class (producer.js) that publishes log messages to a direct exchange using @onify/fake-amqplib (a mock of amqplib). Config is in config.js.
 
-- إنشاء اتصال بـ RabbitMQ
-- إدارة القوائم (Queues) والتبادلات (Exchanges)
-- إرسال واستقبال الرسائل بين المنتجين (Producers) والمستهلكين (Consumers)
+## Tech
 
-## 🚀 التشغيل السريع
+Node.js (ES modules), Express, body-parser, @onify/fake-amqplib, amqplib
 
-### المتطلبات الأساسية
+## Run
 
-- Node.js (v14+)
-- RabbitMQ server يعمل محلياً أو عن بُعد
+Standalone broker demo:
 
-### التثبيت
+    cd "rabbit 1"
+    npm install
+    node app.js
 
-```bash
-git clone https://github.com/ahmedmostafaax/RabbitMQ-Broker.git
-cd RabbitMQ-Broker
-npm install
+Log API:
+
+    cd rabbit
+    npm install
+    node server.js
+
+Send a log:
+
+    curl -X POST http://localhost:3000/sendLog \
+      -H "Content-Type: application/json" \
+      -d '{"logType":"Info","message":"Hello"}'
+
+The server runs on port 3000 and logs "Log sent" to the console.
+
+## Notes
+
+- Messages are not persisted and there is no real consumer on the API side. This is a learning project for the messaging flow, not a production broker.
+- To use a real RabbitMQ server, replace the mock import in producer.js with amqplib and set the URL in config.js.
